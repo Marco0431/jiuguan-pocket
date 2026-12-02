@@ -40,6 +40,9 @@ import androidx.webkit.ProxyController;
 import androidx.webkit.WebViewFeature;
 
 import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.UUID;
 import java.security.GeneralSecurityException;
 import java.nio.charset.StandardCharsets;
@@ -84,6 +87,7 @@ public class BrowserService extends Service {
     private String exportName;
     private String exportMime;
     private boolean exportBusy;
+    private String exportHook;
     private CredentialStore credentials;
     private final AuthSession authSession = new AuthSession();
     // Auth callbacks omit URL/port. Only use saved credentials before any page subresource runs.
@@ -892,16 +896,19 @@ public class BrowserService extends Service {
     public void clearExport() { exportBytes = null; exportName = null; exportMime = null; exportBusy = false; }
 
     private void installExportHook() {
-        String script = "(()=>{if(window.__jiuguanExportInstalled)return;window.__jiuguanExportInstalled=true;"
-                + "const token=" + JSONObject.quote(exportToken) + ";"
-                + "const save=async(url,name)=>{try{const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw Error('下载失败');"
-                + "const b=await r.blob();if(b.size>16777216)throw Error('文件超过16MB，请使用浏览器导出');"
-                + "const reader=new FileReader();reader.onload=()=>JiuguanExport.save(token,name||'download',b.type||'application/octet-stream',reader.result.split(',')[1]);reader.readAsDataURL(b);"
-                + "}catch(e){alert('保存文件失败：'+e.message)}};window.__jiuguanSaveUrl=save;"
-                + "const intercept=a=>{if(a&&a.hasAttribute('download')&&/^(blob:|data:)/.test(a.href)){save(a.href,a.download);return true}return false};"
-                + "const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(!intercept(this))return click.apply(this,arguments)};"
-                + "document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(intercept(a)){e.preventDefault();e.stopImmediatePropagation()}},true)})()";
-        browser.evaluateJavascript(script, null);
+        if (exportHook == null) {
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                    getResources().openRawResource(R.raw.export_hook), StandardCharsets.UTF_8))) {
+                StringBuilder source = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) source.append(line).append('\n');
+                exportHook = source + "(" + JSONObject.quote(exportToken) + "," + MAX_EXPORT_BYTES + ")";
+            } catch (IOException e) {
+                if (client != null) client.pageError("无法读取文件导出组件。");
+                return;
+            }
+        }
+        browser.evaluateJavascript(exportHook, null);
     }
 
     private class ExportBridge {
