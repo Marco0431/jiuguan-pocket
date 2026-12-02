@@ -8,15 +8,15 @@
 
 > **前提：断的是外网，手机和电脑之间的局域网仍然互通。** 如果学校同时关闭 Wi-Fi、断开内网，或启用了设备隔离，手机无法访问电脑，本方案也无法连接。无需开启手机热点。
 
-当前版本：**1.3.4**，适用于 Android 8.0 及以上。项目处于早期测试阶段。
+当前版本：**1.3.6**，适用于 Android 8.0 及以上。项目处于早期测试阶段。
 
 ## 下载
 
-- [安卓安装包 APK](https://github.com/Marco0431/jiuguan-pocket/releases/download/v1.3.4/jiuguan-pocket-1.3.4.apk)
-- [电脑插件安装包 ZIP](https://github.com/Marco0431/jiuguan-pocket/releases/download/v1.3.4/jiuguan-server-plugin.zip)
+- [安卓安装包 APK](https://github.com/Marco0431/jiuguan-pocket/releases/download/v1.3.6/jiuguan-pocket-1.3.6.apk)
+- [电脑插件安装包 ZIP](https://github.com/Marco0431/jiuguan-pocket/releases/download/v1.3.6/jiuguan-server-plugin.zip)
 - [全部版本与更新说明](https://github.com/Marco0431/jiuguan-pocket/releases)
 
-1.3.4 修复了旧版绕过手机 VPN、导致部分 API 无法连接的问题。**已安装 1.3.3 电脑插件的用户只需覆盖更新 APK，不用重新安装插件**；首次使用或电脑插件更旧时，再按下方步骤安装。
+1.3.6 修复了导出大文件时占用过多内存的问题。安卓端现在边读边检查 16 MiB 上限，超限后停止。已安装 1.3.4 的用户可直接覆盖更新 APK；首次使用请一并下载电脑插件。
 
 APK 为自行安装的调试签名测试版。目前发布包沿用同一签名，可以覆盖更新；自行构建换用其他签名时，可能需要卸载原版，卸载会清除客户端保存的信息。
 
@@ -74,7 +74,7 @@ APK 为自行安装的调试签名测试版。目前发布包沿用同一签名�
 
 “手机与电脑已连接”只表示配对和代理设置完成，不能证明手机能访问所选 API。单独的 `Bad Request` 也不足以判断出错环节。
 
-先确认 App 已更新到 1.3.4。需要代理的 API，应先打开覆盖酒馆口袋的手机代理，再查看「更多」→「连接诊断」中的当前公网出口。已有 1.3.3 电脑插件可继续使用；旧插件升级后才需要重启酒馆。
+先确认 App 使用 1.3.4 或更高版本。需要代理的 API，应先打开覆盖酒馆口袋的手机代理，再查看「更多」→「连接诊断」中的当前公网出口。已有 1.3.3 电脑插件可继续使用；旧插件升级后才需要重启酒馆。
 
 如果仍失败，重现一次后点「连接诊断」→「刷新」→「复制诊断」取得报告。配置页也有入口，读取诊断不会发送模型请求。
 
@@ -108,7 +108,7 @@ Windows PowerShell 在项目目录运行：
 
 脚本会构建 APK、运行单元测试和 Android Lint，并生成插件 ZIP；输出位于 `dist/`。也可直接运行 `gradlew.bat assembleDebug testDebugUnitTest lintDebug`。
 
-1.3.4 Android 构建及 **72 项 JVM 测试**通过，Android Lint 为 0 errors / 5 warnings。未变更的电脑端另有 **33 项 Node.js 测试、13 项真实酒馆服务离线场景**的通过记录。
+1.3.6 已通过 **72 项 JVM 测试和 36 项 Node.js 测试**，Android Lint 报告 0 个错误、5 个警告。导出测试覆盖空文件、恰好 16 MiB，以及服务器少报或未提供文件大小的情况。
 
 已在小米 17 / Android 17 上验证：1.3.4 经手机活动 VPN 完成真实 Vertex AI 测试消息，HTTP 200 且收到回复。**该次 VPN 报告的底层传输是 Wi-Fi，尚未验证校园外网断开后只靠移动数据的完整场景**；其他机型、锁屏长回复和断网恢复仍需验收。测试方法见 [测试说明](tools/TESTING.md)，检查记录见 [VALIDATION.md](VALIDATION.md)。
 
